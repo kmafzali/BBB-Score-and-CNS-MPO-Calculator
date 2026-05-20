@@ -931,22 +931,21 @@
   <script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
   <script>
     async function updateVisitCounter() {
-      const key = "bbb-cns-mpo-calculator-visits";
       const counter = document.getElementById("visitCounter");
-
-      if (location.protocol === "http:" || location.protocol === "https:") {
-        try {
-          const response = await fetch("/api/visit", { method: "POST", cache: "no-store" });
-          if (response.ok) {
-            const data = await response.json();
-            counter.textContent = `Site visits: ${Number(data.visits).toLocaleString()}`;
-            return;
-          }
-        } catch {
-          // Fall back to local counting when the Netlify function is unavailable.
+      try {
+        const response = await fetch("https://api.counterapi.dev/v1/kmafzali-bbb-cns-mpo-calculator/visits/up", {
+          cache: "no-store"
+        });
+        const data = await response.json();
+        if (data && typeof data.count !== "undefined") {
+          counter.textContent = `Site visits: ${Number(data.count).toLocaleString()}`;
+          return;
         }
+      } catch {
+        // Fall back below when the external counter is unavailable.
       }
 
+      const key = "bbb-cns-mpo-calculator-visits";
       const current = Number(localStorage.getItem(key) || "0") + 1;
       localStorage.setItem(key, String(current));
       counter.textContent = `Local visits: ${current.toLocaleString()}`;
