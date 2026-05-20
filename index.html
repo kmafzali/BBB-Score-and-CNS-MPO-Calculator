@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBB and CNS MPO Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201b;
+      --muted: #5a665f;
+      --line: #dbe2dd;
+      --panel: #ffffff;
+      --wash: #f5f7f4;
+      --accent: #126a5a;
+      --accent-2: #b3472f;
+      --good: #0d7a45;
+      --warn: #a05a00;
+      --bad: #b42318;
+      --shadow: 0 18px 50px rgba(23, 32, 27, 0.12);
+      --shadow-soft: 0 10px 30px rgba(23, 32, 27, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, #eef3ee 0%, var(--wash) 320px, #ffffff 100%);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(18, 106, 90, 0.22), transparent 44%),
+        linear-gradient(180deg, #16231d 0%, #1d342b 100%);
+      color: #f8fbf8;
+      padding: 38px clamp(18px, 4vw, 48px) 34px;
+      border-bottom: 5px solid #d7a84f;
+      text-align: center;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      width: min(420px, 58vw);
+      height: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, rgba(215, 168, 79, 0.82), transparent);
+    }
+
+    .hero-kicker {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 9px;
+      color: #e7d5a6;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2.05rem, 4.8vw, 4rem);
+      line-height: 0.98;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    header p {
+      max-width: 850px;
+      margin: 0 auto;
+      color: #dbe8df;
+      font-size: 1rem;
+    }
+
+    .visit-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 5px 11px;
+      border: 1px solid rgba(248, 251, 248, 0.24);
+      border-radius: 999px;
+      background: rgba(248, 251, 248, 0.08);
+      color: #f8fbf8;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    main {
+      width: min(1240px, calc(100% - 28px));
+      margin: 26px auto 42px;
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    section, aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      border-radius: 8px;
+    }
+
+    .inputs {
+      padding: 20px;
+      position: sticky;
+      top: 12px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .smiles-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .example-heading {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 9px 11px;
+      cursor: pointer;
+      min-height: 42px;
+      font-weight: 800;
+      transition: transform 140ms ease, border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    #calculateFromSmiles {
+      width: 100%;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(18, 106, 90, 0.18);
+    }
+
+    #calculateFromSmiles:hover {
+      background: #0f5c4e;
+      color: #fff;
+    }
+
+    .draw-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .draw-button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .smiles-help {
+      margin: -4px 0 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .field {
+      margin: 0 0 13px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 5px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    label span {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      text-align: right;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    input:focus, select:focus, textarea:focus, button:focus {
+      outline: 3px solid rgba(18, 106, 90, 0.18);
+      border-color: var(--accent);
+    }
+
+    .subhead {
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin: 0 0 16px;
+      min-height: 34px;
+      line-height: 1.35;
+    }
+
+    .structure {
+      display: grid;
+      place-items: center;
+      min-height: 190px;
+      padding: 12px;
+      overflow: hidden;
+      border-top: 4px solid #d7a84f;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f8faf8 100%);
+    }
+
+    .structure svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .results {
+      display: grid;
+      gap: 18px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .score-card {
+      padding: 20px;
+      min-height: 230px;
+      border-top: 4px solid var(--accent);
+      background:
+        linear-gradient(180deg, #ffffff 0%, #fbfcfb 100%);
+    }
+
+    .score-card:nth-child(2) {
+      border-top-color: #d7a84f;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .score-top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .score {
+      font-size: clamp(2.5rem, 6vw, 4.2rem);
+      font-weight: 850;
+      line-height: 0.95;
+      letter-spacing: 0;
+      color: #132820;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+
+    .badge.good {
+      background: var(--good);
+    }
+
+    .badge.warn {
+      background: var(--warn);
+    }
+
+    .badge.bad {
+      background: var(--bad);
+    }
+
+    .meter {
+      height: 12px;
+      background: #e6ebe7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 14px;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b42318, #d7a84f 50%, #0d7a45);
+      border-radius: inherit;
+      transition: width 160ms ease;
+    }
+
+    .note {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.93rem;
+    }
+
+    .breakdown {
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .breakdown h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .component-group td {
+      padding-top: 16px;
+      background: #f4f7f5;
+      color: var(--accent);
+      font-weight: 900;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.78rem;
+    }
+
+    .method {
+      padding: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .method h2 {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-size: 1.15rem;
+    }
+
+    .method ul {
+      margin: 10px 0 0;
+      padding-left: 19px;
+    }
+
+    .method li {
+      margin: 6px 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+    }
+
+    .toggle-button {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .collapsible.is-hidden .collapsible-content {
+      display: none;
+    }
+
+    .benchmarks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .benchmark {
+      border: 1px solid rgba(18, 106, 90, 0.18);
+      border-radius: 8px;
+      padding: 16px;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f7faf8 100%);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .benchmark strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 1.02rem;
+    }
+
+    .benchmark-scale {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin: 12px 0;
+    }
+
+    .benchmark-zone {
+      min-height: 74px;
+      padding: 9px;
+      color: #fff;
+    }
+
+    .benchmark-zone span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .benchmark-zone b {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    .zone-low {
+      background: #b42318;
+    }
+
+    .zone-mid {
+      background: #b87516;
+    }
+
+    .zone-high {
+      background: #0d7a45;
+    }
+
+    .benchmark-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .term {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfb;
+    }
+
+    .term strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .term span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .references a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .signature-wrap {
+      width: min(1240px, calc(100% - 28px));
+      margin: -22px auto 42px;
+      padding: 0;
+    }
+
+    .signature {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 20px;
+      border: 1px solid rgba(215, 168, 79, 0.48);
+      border-radius: 8px;
+      background: linear-gradient(135deg, #17231e 0%, #20382f 54%, #8f6230 100%);
+      color: #f8fbf8;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .signature::after {
+      content: "";
+      position: absolute;
+      inset: auto 18px 18px auto;
+      width: 150px;
+      height: 1px;
+      background: rgba(248, 251, 248, 0.32);
+    }
+
+    .signature-mark {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 34%;
+      background: #f8fbf8;
+      border: 3px solid #d7a84f;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      z-index: 1;
+    }
+
+    .signature-copy {
+      z-index: 1;
+    }
+
+    .signature-kicker {
+      margin: 0 0 3px;
+      color: #e7d5a6;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .signature-name {
+      margin: 0;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .signature-role {
+      margin: 7px 0 0;
+      color: #e6efe9;
+      font-size: 0.98rem;
+      max-width: 740px;
+    }
+
+    .signature-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .signature-meta span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 1px solid rgba(248, 251, 248, 0.24);
+      border-radius: 999px;
+      color: #f8fbf8;
+      background: rgba(248, 251, 248, 0.08);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .signature-counter {
+      justify-self: end;
+      z-index: 1;
+    }
+
+    .invalid {
+      color: var(--bad);
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 22px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .inputs {
+        position: static;
+      }
+
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .benchmarks {
+        grid-template-columns: 1fr;
+      }
+
+      .benchmark-scale {
+        grid-template-columns: 1fr;
+      }
+
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .smiles-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .signature {
+        grid-template-columns: 1fr;
+      }
+
+      .signature-mark {
+        width: 82px;
+        height: 82px;
+      }
+
+      .signature-counter {
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="hero-kicker">Medicinal Chemistry Decision Support</p>
+    <h1>BBB Score and CNS MPO Calculator</h1>
+    <p>Enter physicochemical properties to estimate the Gupta Blood-Brain Barrier (BBB) Score and Wager Central Nervous System Multiparameter Optimization (CNS MPO) Score. Scores are guidance for medicinal chemistry prioritization, not a substitute for measured permeability or brain exposure data.</p>
+  </header>
+
+  <main>
+    <aside class="inputs" aria-label="Molecular property inputs">
+      <p class="example-heading">Examples</p>
+      <div class="toolbar">
+        <button type="button" data-example="aspirin">Aspirin</button>
+        <button type="button" data-example="sildenafil">Sildenafil</button>
+      </div>
+
+      <div class="field">
+        <label for="smiles">SMILES <span>structure input</span></label>
+        <textarea id="smiles" spellcheck="false">CC(=O)Oc1ccccc1C(=O)O</textarea>
+      </div>
+      <div class="smiles-actions">
+        <button type="button" id="calculateFromSmiles">Calculate from SMILES</button>
+        <a class="draw-button" href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noreferrer">Draw molecule</a>
+      </div>
+      <p class="smiles-help">Draw externally, export/copy the SMILES, then paste it here.</p>
+      <div id="rdkitStatus" class="status">Loading RDKit.js for structure descriptors...</div>
+
+      <div class="subhead">Scoring properties</div>
+      <div class="field">
+        <label for="mw">Molecular weight <span>Da</span></label>
+        <input id="mw" type="number" step="0.01" min="0" value="180.16">
+      </div>
+      <div class="field">
+        <label for="logp">cLogP <span>partition coefficient</span></label>
+        <input id="logp" type="number" step="0.01" value="1.24">
+      </div>
+      <div class="field">
+        <label for="logd">cLogD <span>auto-estimated at pH 7.4</span></label>
+        <input id="logd" type="number" step="0.01" value="-2.16">
+      </div>
+      <div class="field">
+        <label for="tpsa">TPSA <span>A2</span></label>
+        <input id="tpsa" type="number" step="0.01" min="0" value="63.60">
+      </div>
+      <div class="field">
+        <label for="hbd">H-bond donors <span>count</span></label>
+        <input id="hbd" type="number" step="1" min="0" value="1">
+      </div>
+      <div class="field">
+        <label for="hba">H-bond acceptors <span>count</span></label>
+        <input id="hba" type="number" step="1" min="0" value="4">
+      </div>
+      <div class="field">
+        <label for="heavyAtoms">Heavy atoms <span>count</span></label>
+        <input id="heavyAtoms" type="number" step="1" min="0" value="13">
+      </div>
+      <div class="field">
+        <label for="aromaticRings">Aromatic rings <span>count</span></label>
+        <input id="aromaticRings" type="number" step="1" min="0" value="1">
+      </div>
+      <div class="field">
+        <label for="pka">pKa <span>auto-estimated most basic site</span></label>
+        <input id="pka" type="number" step="0.01" value="-7.14">
+      </div>
+      <div class="field">
+        <label for="hbdMode">CNS MPO HBD method <span>implementation choice</span></label>
+        <select id="hbdMode">
+          <option value="chemaxon">0 to 4 linear, matches Chemaxon aspirin example</option>
+          <option value="cdd">0.5 to 3.5 linear, Wager/CDD note</option>
+        </select>
+      </div>
+
+      <div id="invalid" class="invalid" role="alert"></div>
+    </aside>
+
+    <div class="results">
+      <section class="structure" id="structurePreview" aria-label="Molecule preview">
+        <p class="note">Molecule preview will appear after RDKit.js loads.</p>
+      </section>
+
+      <div class="score-grid">
+        <section class="score-card" aria-live="polite">
+          <div class="score-top">
+            <div>
+              <h2>BBB Score</h2>
+              <div id="bbbScore" class="score">0.00</div>
+            </div>
+            <span id="bbbBadge" class="badge">-</span>
+          </div>
+          <div class="meter"><span id="bbbMeter"></span></div>
+          <p id="bbbText" class="note"></p>
+        </section>
+
+        <section class="score-card" aria-live="polite">
+          <div class="score-top">
+            <div>
+              <h2>CNS MPO Score</h2>
+              <div id="mpoScore" class="score">0.00</div>
+            </div>
+            <span id="mpoBadge" class="badge">-</span>
+          </div>
+          <div class="meter"><span id="mpoMeter"></span></div>
+          <p id="mpoText" class="note"></p>
+        </section>
+      </div>
+
+      <section class="method">
+        <h2>Benchmarks</h2>
+        <p>Use these scores as a prioritization guide. Higher values generally indicate a physicochemical profile more consistent with central nervous system exposure, but the scores do not replace measured permeability, efflux, plasma protein binding, brain/plasma ratio, or unbound brain concentration data.</p>
+        <div class="benchmarks">
+          <div class="benchmark">
+            <strong>BBB Score</strong>
+            <div class="benchmark-scale" aria-label="BBB Score interpretation scale">
+              <div class="benchmark-zone zone-low"><span>0-2.99</span><b>Unfavorable</b></div>
+              <div class="benchmark-zone zone-mid"><span>3.00-3.99</span><b>Borderline</b></div>
+              <div class="benchmark-zone zone-high"><span>4.00-6.00</span><b>Favorable</b></div>
+            </div>
+            <p class="benchmark-note">A BBB Score of 4 or higher is commonly treated as a favorable BBB-penetration band.</p>
+          </div>
+          <div class="benchmark">
+            <strong>CNS MPO Score</strong>
+            <div class="benchmark-scale" aria-label="CNS MPO Score interpretation scale">
+              <div class="benchmark-zone zone-low"><span>0-2.99</span><b>Lower</b></div>
+              <div class="benchmark-zone zone-mid"><span>3.00-3.99</span><b>Optimize</b></div>
+              <div class="benchmark-zone zone-high"><span>4.00-6.00</span><b>Target</b></div>
+            </div>
+            <p class="benchmark-note">A CNS MPO Score of 4 or higher is a commonly used target band for CNS drug-like profiles.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="breakdown collapsible is-hidden" data-section="breakdown">
+        <div class="section-header">
+          <h2>Component Breakdown</h2>
+          <button type="button" class="toggle-button" data-toggle="breakdown" aria-expanded="false">Show</button>
+        </div>
+        <div class="collapsible-content">
+          <table>
+            <thead>
+              <tr>
+                <th>Model component</th>
+                <th>Input / derived value</th>
+                <th>Contribution</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="method collapsible is-hidden" data-section="methods">
+        <div class="section-header">
+          <h2>Method Notes</h2>
+          <button type="button" class="toggle-button" data-toggle="methods" aria-expanded="false">Show</button>
+        </div>
+        <div class="collapsible-content">
+          <p>BBB Score uses aromatic rings, heavy atoms, MWHBN, TPSA, and pKa with Gupta-style stepwise and polynomial functions. CNS MPO sums desirability scores for cLogP, cLogD, MW, TPSA, HBD, and pKa. A score of 4 or more is commonly treated as the favorable band for both outputs.</p>
+          <ul>
+            <li>MWHBN is calculated as (HBA + HBD) / sqrt(MW).</li>
+            <li>BBB Score weights: aromatic rings 1.0, heavy atoms 1.0, MWHBN 1.5, TPSA 2.0, pKa 0.5.</li>
+            <li>SMILES-based structure descriptors are calculated with RDKit.js when the internet-loaded library is available. Standard RDKit descriptors provide MW, cLogP, TPSA, HBD, HBA, heavy atoms, and aromatic rings.</li>
+            <li>pKa is estimated from common ionizable SMARTS patterns. cLogD at pH 7.4 is then estimated from cLogP and the predicted acid/base ionization terms. These are useful screening estimates, not a replacement for calibrated pKa/logD software or experimental values.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="method collapsible is-hidden" data-section="glossary">
+        <div class="section-header">
+          <h2>Abbreviations and Definitions</h2>
+          <button type="button" class="toggle-button" data-toggle="glossary" aria-expanded="false">Show</button>
+        </div>
+        <div class="collapsible-content">
+          <div class="glossary-grid">
+            <div class="term"><strong>BBB Score</strong><span>Blood-Brain Barrier Score; a physicochemical scoring method intended to estimate likelihood of blood-brain barrier penetration.</span></div>
+            <div class="term"><strong>CNS MPO Score</strong><span>Central Nervous System Multiparameter Optimization Score; a desirability score for CNS drug-like physicochemical space.</span></div>
+            <div class="term"><strong>SMILES</strong><span>Simplified Molecular Input Line Entry System; a compact text representation of a chemical structure.</span></div>
+            <div class="term"><strong>MW</strong><span>Molecular weight in daltons.</span></div>
+            <div class="term"><strong>cLogP</strong><span>Calculated octanol/water partition coefficient for the neutral form of a molecule.</span></div>
+            <div class="term"><strong>cLogD</strong><span>Calculated distribution coefficient at a specified pH, here pH 7.4, accounting for ionized forms.</span></div>
+            <div class="term"><strong>TPSA</strong><span>Topological polar surface area; a structural estimate of polar surface area.</span></div>
+            <div class="term"><strong>HBD</strong><span>Hydrogen bond donor count.</span></div>
+            <div class="term"><strong>HBA</strong><span>Hydrogen bond acceptor count.</span></div>
+            <div class="term"><strong>pKa</strong><span>Acid dissociation constant expressed as -log10(Ka); this tool uses the estimated most basic site for the score term.</span></div>
+            <div class="term"><strong>MWHBN</strong><span>Molecular weight-normalized hydrogen bonding number: (HBA + HBD) / sqrt(MW).</span></div>
+            <div class="term"><strong>RDKit</strong><span>Open-source cheminformatics toolkit used here through RDKit.js for structure-derived descriptors.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method references">
+        <h2>References</h2>
+        <ul>
+          <li>BBB Score: Gupta M, Lee HJ, Barden CJ, Weaver DF. <a href="https://doi.org/10.1021/acs.jmedchem.9b01220" target="_blank" rel="noreferrer">The Blood-Brain Barrier (BBB) Score</a>. Journal of Medicinal Chemistry. 2019;62(21):9824-9836.</li>
+          <li>CNS MPO: Wager TT et al. <a href="https://doi.org/10.1021/cn100008c" target="_blank" rel="noreferrer">Moving beyond Rules: The Development of a Central Nervous System Multiparameter Optimization (CNS MPO) Approach</a>. ACS Chemical Neuroscience. 2010;1(6):435-449.</li>
+          <li>CNS MPO application note: Wager TT et al. <a href="https://doi.org/10.1021/acschemneuro.6b00029" target="_blank" rel="noreferrer">Central Nervous System Multiparameter Optimization Desirability: Application in Drug Discovery</a>. ACS Chemical Neuroscience. 2016;7(6):767-775.</li>
+          <li>Descriptor engine: <a href="https://www.rdkit.org/" target="_blank" rel="noreferrer">RDKit</a> and <a href="https://github.com/rdkit/rdkit-js" target="_blank" rel="noreferrer">RDKit.js</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="signature-wrap" aria-label="Creator profile">
+    <div class="signature">
+      <img class="signature-mark" src="kiyan-afzali-profile.jpg" alt="Dr. Kiyan Afzali">
+      <div class="signature-copy">
+        <p class="signature-kicker">Created by</p>
+        <p class="signature-name">Dr. Kiyan Afzali</p>
+        <p class="signature-role">Scientific Director and Consultant</p>
+        <div class="signature-meta" aria-label="Credentials">
+          <span>PhD Medicine</span>
+          <span>Pharmacology &amp; Drug Discovery</span>
+          <span>The University of Sydney</span>
+        </div>
+      </div>
+      <div id="visitCounter" class="visit-counter signature-counter" aria-live="polite">Visits: 0</div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
+  <script>
+    async function updateVisitCounter() {
+      const key = "bbb-cns-mpo-calculator-visits";
+      const counter = document.getElementById("visitCounter");
+
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        try {
+          const response = await fetch("/api/visit", { method: "POST", cache: "no-store" });
+          if (response.ok) {
+            const data = await response.json();
+            counter.textContent = `Site visits: ${Number(data.visits).toLocaleString()}`;
+            return;
+          }
+        } catch {
+          // Fall back to local counting when the Netlify function is unavailable.
+        }
+      }
+
+      const current = Number(localStorage.getItem(key) || "0") + 1;
+      localStorage.setItem(key, String(current));
+      counter.textContent = `Local visits: ${current.toLocaleString()}`;
+    }
+
+    updateVisitCounter();
+
+    const fields = {
+      smiles: document.getElementById("smiles"),
+      mw: document.getElementById("mw"),
+      logp: document.getElementById("logp"),
+      logd: document.getElementById("logd"),
+      tpsa: document.getElementById("tpsa"),
+      hbd: document.getElementById("hbd"),
+      hba: document.getElementById("hba"),
+      heavyAtoms: document.getElementById("heavyAtoms"),
+      aromaticRings: document.getElementById("aromaticRings"),
+      pka: document.getElementById("pka"),
+      hbdMode: document.getElementById("hbdMode")
+    };
+
+    let RDKitModule = null;
+    let lastIonizationEstimate = {
+      acids: [],
+      bases: [],
+      logdNote: "No SMILES ionization estimate has been run yet."
+    };
+
+    const ionizablePatterns = [
+      { label: "carboxylic acid", type: "acid", pka: 4.2, smarts: "C(=O)[O;H1,-]" },
+      { label: "tetrazole", type: "acid", pka: 4.9, smarts: "c1nn[nH]n1" },
+      { label: "sulfonamide", type: "acid", pka: 9.8, smarts: "S(=O)(=O)N" },
+      { label: "phenol", type: "acid", pka: 10.0, smarts: "c[O;H1]" },
+      { label: "imide", type: "acid", pka: 9.0, smarts: "C(=O)NC(=O)" },
+      { label: "primary/secondary/tertiary amine", type: "base", pka: 9.5, smarts: "[N;X3;H0,H1,H2;!$(NC=O);!$(NS=O);!$(N=*)]" },
+      { label: "pyridine-like aromatic nitrogen", type: "base", pka: 5.2, smarts: "[n;H0]" },
+      { label: "imidazole-like nitrogen", type: "base", pka: 6.9, smarts: "n1cc[nH]c1" },
+      { label: "amidine", type: "base", pka: 11.5, smarts: "N=C(N)N" },
+      { label: "guanidine", type: "base", pka: 13.0, smarts: "NC(=N)N" },
+      { label: "aniline", type: "base", pka: 4.6, smarts: "cN" }
+    ];
+
+    const examples = {
+      aspirin: {
+        smiles: "CC(=O)Oc1ccccc1C(=O)O",
+        mw: 180.16, logp: 1.24, logd: -1.96, tpsa: 63.60, hbd: 1, hba: 4,
+        heavyAtoms: 13, aromaticRings: 1, pka: -7.00, hbdMode: "chemaxon"
+      },
+      sildenafil: {
+        smiles: "CCCC1=NN(C2=C1N=C(N=C2N3CCN(CC3)C)C4=CC(=C(C=C4)S(=O)(=O)N)OCC)C",
+        mw: 474.58, logp: 2.60, logd: 1.20, tpsa: 109.13, hbd: 1, hba: 7,
+        heavyAtoms: 33, aromaticRings: 3, pka: 6.59, hbdMode: "chemaxon"
+      }
+    };
+
+    function setStatus(message, isError = false) {
+      const status = document.getElementById("rdkitStatus");
+      status.textContent = message;
+      status.style.color = isError ? "var(--bad)" : "var(--muted)";
+    }
+
+    function descriptorValue(descriptors, aliases) {
+      for (const name of aliases) {
+        if (descriptors[name] !== undefined && descriptors[name] !== null && descriptors[name] !== "") {
+          return Number(descriptors[name]);
+        }
+      }
+      const normalized = Object.fromEntries(
+        Object.entries(descriptors).map(([key, value]) => [key.toLowerCase(), value])
+      );
+      for (const name of aliases) {
+        const value = normalized[name.toLowerCase()];
+        if (value !== undefined && value !== null && value !== "") return Number(value);
+      }
+      return NaN;
+    }
+
+    function countHeavyAtomsFromMolblock(molblock) {
+      const lines = molblock.split(/\r?\n/);
+      const atomCount = Number.parseInt((lines[3] || "").slice(0, 3), 10);
+      if (!Number.isFinite(atomCount)) return NaN;
+      let heavyAtoms = 0;
+      for (let index = 4; index < 4 + atomCount; index += 1) {
+        const symbol = (lines[index] || "").slice(31, 34).trim();
+        if (symbol && symbol !== "H") heavyAtoms += 1;
+      }
+      return heavyAtoms;
+    }
+
+    function assignIfFinite(field, value, digits = 2) {
+      if (Number.isFinite(value)) fields[field].value = value.toFixed(digits);
+    }
+
+    function parseMatchCount(matchJson) {
+      try {
+        const parsed = JSON.parse(matchJson);
+        if (Array.isArray(parsed)) return parsed.length;
+        if (Array.isArray(parsed.matches)) return parsed.matches.length;
+        if (Array.isArray(parsed.atoms) && parsed.atoms.length) return 1;
+      } catch {
+        return 0;
+      }
+      return 0;
+    }
+
+    function countPatternMatches(mol, smarts) {
+      const query = RDKitModule.get_qmol ? RDKitModule.get_qmol(smarts) : RDKitModule.get_mol(smarts);
+      if (!query || !query.is_valid()) return 0;
+      try {
+        return parseMatchCount(mol.get_substruct_matches(query));
+      } finally {
+        query.delete();
+      }
+    }
+
+    function estimateIonization(mol, logp) {
+      const acids = [];
+      const bases = [];
+      for (const pattern of ionizablePatterns) {
+        const count = countPatternMatches(mol, pattern.smarts);
+        for (let index = 0; index < count; index += 1) {
+          const site = { label: pattern.label, pka: pattern.pka };
+          if (pattern.type === "acid") acids.push(site);
+          if (pattern.type === "base") bases.push(site);
+        }
+      }
+
+      const ph = 7.4;
+      const acidTerms = acids.map((site) => 10 ** (ph - site.pka));
+      const baseTerms = bases.map((site) => 10 ** (site.pka - ph));
+      const ionizationPenalty = Math.log10(1 + [...acidTerms, ...baseTerms].reduce((sum, value) => sum + value, 0));
+      const logd = Number.isFinite(logp) ? logp - ionizationPenalty : NaN;
+      const mostBasicPka = bases.length
+        ? Math.max(...bases.map((site) => site.pka))
+        : -7;
+
+      return {
+        acids,
+        bases,
+        mostBasicPka,
+        logd,
+        logdNote: acids.length || bases.length
+          ? `Estimated from ${acids.length} acidic and ${bases.length} basic ionizable site(s).`
+          : "No common ionizable group was detected; cLogD is treated as approximately equal to cLogP."
+      };
+    }
+
+    function drawMolecule(mol) {
+      const preview = document.getElementById("structurePreview");
+      preview.innerHTML = mol.get_svg(360, 190);
+    }
+
+    function previewSmiles() {
+      if (!RDKitModule) return;
+      const smiles = fields.smiles.value.trim();
+      if (!smiles) return;
+      const mol = RDKitModule.get_mol(smiles);
+      if (!mol || !mol.is_valid()) return;
+      try {
+        drawMolecule(mol);
+      } finally {
+        mol.delete();
+      }
+    }
+
+    function calculateDescriptorsFromSmiles() {
+      if (!RDKitModule) {
+        setStatus("RDKit.js is not ready yet. Check your internet connection and try again.", true);
+        return;
+      }
+      const smiles = fields.smiles.value.trim();
+      if (!smiles) {
+        setStatus("Enter a SMILES string first.", true);
+        return;
+      }
+
+      const mol = RDKitModule.get_mol(smiles);
+      if (!mol || !mol.is_valid()) {
+        setStatus("That SMILES string could not be parsed.", true);
+        return;
+      }
+
+      try {
+        const descriptors = JSON.parse(mol.get_descriptors());
+        assignIfFinite("mw", descriptorValue(descriptors, ["amw", "AMW", "MolWt", "exactmw", "ExactMW"]), 2);
+        assignIfFinite("logp", descriptorValue(descriptors, ["CrippenClogP", "MolLogP", "clogp", "logP"]), 2);
+        assignIfFinite("tpsa", descriptorValue(descriptors, ["tpsa", "TPSA"]), 2);
+        assignIfFinite("hbd", descriptorValue(descriptors, ["lipinskiHBD", "NumHDonors", "NumHBD", "HBD"]), 0);
+        assignIfFinite("hba", descriptorValue(descriptors, ["lipinskiHBA", "NumHAcceptors", "NumHBA", "HBA"]), 0);
+        assignIfFinite("aromaticRings", descriptorValue(descriptors, ["NumAromaticRings", "numAromaticRings", "aromaticRings"]), 0);
+
+        const heavyAtomDescriptor = descriptorValue(descriptors, ["NumHeavyAtoms", "HeavyAtomCount", "heavyAtomCount"]);
+        const heavyAtoms = Number.isFinite(heavyAtomDescriptor)
+          ? heavyAtomDescriptor
+          : countHeavyAtomsFromMolblock(mol.get_molblock());
+        assignIfFinite("heavyAtoms", heavyAtoms, 0);
+
+        const logp = Number(fields.logp.value);
+        lastIonizationEstimate = estimateIonization(mol, logp);
+        assignIfFinite("pka", lastIonizationEstimate.mostBasicPka, 2);
+        assignIfFinite("logd", lastIonizationEstimate.logd, 2);
+
+        drawMolecule(mol);
+        setStatus(`Descriptors, pKa, and cLogD estimated from SMILES. ${lastIonizationEstimate.logdNote}`);
+        render();
+      } finally {
+        mol.delete();
+      }
+    }
+
+    function clamp(value, min = 0, max = 1) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function linearDecreasing(value, best, worst) {
+      if (value <= best) return 1;
+      if (value > worst) return 0;
+      return clamp((worst - value) / (worst - best));
+    }
+
+    function cnsTpsaScore(value) {
+      if (value <= 20 || value > 120) return 0;
+      if (value > 20 && value <= 40) return clamp((value - 20) / 20);
+      if (value > 40 && value <= 90) return 1;
+      return clamp((120 - value) / 30);
+    }
+
+    function bbbAromaticScore(value) {
+      if (value === 0) return 0.336376;
+      if (value === 1) return 0.816016;
+      if (value === 2) return 1;
+      if (value === 3) return 0.691115;
+      if (value === 4) return 0.199399;
+      return 0;
+    }
+
+    function bbbHeavyAtomScore(value) {
+      if (value < 6 || value > 45) return 0;
+      return clamp((0.0000443 * value ** 3 - 0.004556 * value ** 2 + 0.12775 * value - 0.463) / 0.624231);
+    }
+
+    function bbbTpsaScore(value) {
+      if (value === 0 || value > 120) return 0;
+      return clamp((-0.0067 * value + 0.9598) / 0.9598);
+    }
+
+    function bbbMwhbnScore(value) {
+      if (value <= 0.05 || value > 0.45) return 0;
+      return clamp((26.733 * value ** 3 - 31.495 * value ** 2 + 9.5202 * value - 0.1358) / 0.72258);
+    }
+
+    function bbbPkaScore(value) {
+      if (value <= 3 || value > 11) return 0;
+      return clamp((0.00045068 * value ** 4 - 0.016331 * value ** 3 + 0.18618 * value ** 2 - 0.71043 * value + 0.8579) / 0.597488);
+    }
+
+    function scoreBand(score) {
+      if (score >= 4) return { label: "Favorable", className: "good" };
+      if (score >= 3) return { label: "Borderline", className: "warn" };
+      return { label: "Unfavorable", className: "bad" };
+    }
+
+    function readInputs() {
+      const values = {};
+      Object.entries(fields).forEach(([key, input]) => {
+        if (input.tagName === "SELECT" || key === "smiles") {
+          values[key] = input.value;
+        } else {
+          values[key] = Number(input.value);
+        }
+      });
+      return values;
+    }
+
+    function validate(values) {
+      const required = ["mw", "logp", "logd", "tpsa", "hbd", "hba", "heavyAtoms", "aromaticRings", "pka"];
+      if (required.some((key) => Number.isNaN(values[key]))) return "Please fill every property with a numeric value.";
+      if (values.mw <= 0) return "Molecular weight must be greater than 0.";
+      if ([values.tpsa, values.hbd, values.hba, values.heavyAtoms, values.aromaticRings].some((value) => value < 0)) {
+        return "Counts and TPSA cannot be negative.";
+      }
+      return "";
+    }
+
+    function calculate(values) {
+      const mwhbn = (values.hba + values.hbd) / Math.sqrt(values.mw);
+      const bbbParts = {
+        "Aromatic rings": bbbAromaticScore(Math.round(values.aromaticRings)),
+        "Heavy atoms": bbbHeavyAtomScore(values.heavyAtoms),
+        "MWHBN": bbbMwhbnScore(mwhbn),
+        "TPSA": bbbTpsaScore(values.tpsa),
+        "pKa": bbbPkaScore(values.pka)
+      };
+
+      const bbbTotal = bbbParts["Aromatic rings"] +
+        bbbParts["Heavy atoms"] +
+        1.5 * bbbParts.MWHBN +
+        2 * bbbParts.TPSA +
+        0.5 * bbbParts.pKa;
+
+      const hbdScore = values.hbdMode === "cdd"
+        ? linearDecreasing(values.hbd, 0.5, 3.5)
+        : linearDecreasing(values.hbd, 0, 4);
+
+      const mpoParts = {
+        "cLogP": linearDecreasing(values.logp, 3, 5),
+        "cLogD": linearDecreasing(values.logd, 2, 4),
+        "MW": linearDecreasing(values.mw, 360, 500),
+        "TPSA": cnsTpsaScore(values.tpsa),
+        "HBD": hbdScore,
+        "pKa": linearDecreasing(values.pka, 8, 10)
+      };
+
+      const mpoTotal = Object.values(mpoParts).reduce((sum, value) => sum + value, 0);
+
+      return { mwhbn, bbbParts, bbbTotal, mpoParts, mpoTotal };
+    }
+
+    function format(value, digits = 2) {
+      return Number.isFinite(value) ? value.toFixed(digits) : "-";
+    }
+
+    function setBadge(element, band) {
+      element.textContent = band.label;
+      element.className = `badge ${band.className}`;
+    }
+
+    function row(label, value, contribution) {
+      return `<tr><td>${label}</td><td>${value}</td><td>${contribution}</td></tr>`;
+    }
+
+    function groupRow(label) {
+      return `<tr class="component-group"><td colspan="3">${label}</td></tr>`;
+    }
+
+    function summarizeSites(sites) {
+      if (!sites.length) return "none detected";
+      const grouped = sites.reduce((acc, site) => {
+        const key = `${site.label} pKa ${format(site.pka)}`;
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {});
+      return Object.entries(grouped)
+        .map(([label, count]) => count > 1 ? `${label} x${count}` : label)
+        .join("; ");
+    }
+
+    function render() {
+      const values = readInputs();
+      const message = validate(values);
+      document.getElementById("invalid").textContent = message;
+      if (message) return;
+
+      const result = calculate(values);
+      const bbbBand = scoreBand(result.bbbTotal);
+      const mpoBand = scoreBand(result.mpoTotal);
+
+      document.getElementById("bbbScore").textContent = format(result.bbbTotal);
+      document.getElementById("mpoScore").textContent = format(result.mpoTotal);
+      document.getElementById("bbbMeter").style.width = `${clamp(result.bbbTotal / 6, 0, 1) * 100}%`;
+      document.getElementById("mpoMeter").style.width = `${clamp(result.mpoTotal / 6, 0, 1) * 100}%`;
+      setBadge(document.getElementById("bbbBadge"), bbbBand);
+      setBadge(document.getElementById("mpoBadge"), mpoBand);
+
+      document.getElementById("bbbText").textContent = result.bbbTotal >= 4
+        ? "Predicted to sit in the CNS-favorable BBB Score band."
+        : "Below the common BBB Score favorable threshold of 4.";
+      document.getElementById("mpoText").textContent = result.mpoTotal >= 4
+        ? "Predicted to sit in the CNS-favorable MPO band."
+        : "Below the common CNS MPO favorable threshold of 4.";
+
+      const rows = [
+        groupRow("BBB Score Calculation"),
+        row("Aromatic rings", `${Math.round(values.aromaticRings)} rings`, format(result.bbbParts["Aromatic rings"])),
+        row("Heavy atoms", `${format(values.heavyAtoms, 0)} heavy atoms`, format(result.bbbParts["Heavy atoms"])),
+        row("MWHBN", format(result.mwhbn, 3), `${format(1.5 * result.bbbParts.MWHBN)} weighted`),
+        row("TPSA", `${format(values.tpsa)} A2`, `${format(2 * result.bbbParts.TPSA)} weighted`),
+        row("pKa", format(values.pka), `${format(0.5 * result.bbbParts.pKa)} weighted`),
+        groupRow("CNS MPO Calculation"),
+        row("cLogP", format(values.logp), format(result.mpoParts.cLogP)),
+        row("cLogD", format(values.logd), format(result.mpoParts.cLogD)),
+        row("MW", `${format(values.mw)} Da`, format(result.mpoParts.MW)),
+        row("TPSA", `${format(values.tpsa)} A2`, format(result.mpoParts.TPSA)),
+        row("HBD", `${format(values.hbd, 0)} donors`, format(result.mpoParts.HBD)),
+        row("pKa", format(values.pka), format(result.mpoParts.pKa)),
+        groupRow("Ionization Estimate"),
+        row("Estimated acidic sites", summarizeSites(lastIonizationEstimate.acids), "-"),
+        row("Estimated basic sites", summarizeSites(lastIonizationEstimate.bases), "-"),
+        row("Estimated cLogD method", lastIonizationEstimate.logdNote, "-")
+      ];
+      document.getElementById("breakdownRows").innerHTML = rows.join("");
+    }
+
+    Object.entries(fields).forEach(([key, input]) => {
+      input.addEventListener("input", () => {
+        if (key !== "smiles") render();
+      });
+    });
+    document.getElementById("calculateFromSmiles").addEventListener("click", calculateDescriptorsFromSmiles);
+    document.querySelectorAll("[data-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const section = document.querySelector(`[data-section="${button.dataset.toggle}"]`);
+        const isHidden = section.classList.toggle("is-hidden");
+        button.textContent = isHidden ? "Show" : "Hide";
+        button.setAttribute("aria-expanded", String(!isHidden));
+      });
+    });
+    document.querySelectorAll("[data-example]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const data = examples[button.dataset.example];
+        Object.entries(data).forEach(([key, value]) => {
+          fields[key].value = value;
+        });
+        previewSmiles();
+        render();
+      });
+    });
+
+    if (window.initRDKitModule) {
+      window.initRDKitModule({
+        locateFile: (file) => `https://unpkg.com/@rdkit/rdkit/dist/${file}`
+      }).then((module) => {
+        RDKitModule = module;
+        setStatus("RDKit.js ready. Click Calculate from SMILES to fill structure descriptors.");
+        previewSmiles();
+      }).catch(() => {
+        setStatus("RDKit.js could not load. The manual property calculator still works.", true);
+      });
+    } else {
+      setStatus("RDKit.js could not load. The manual property calculator still works.", true);
+    }
+
+    render();
+  </script>
+</body>
+</html>
